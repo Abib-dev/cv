@@ -25,3 +25,16 @@ Route::get('/admin/cvs/{cv}/pdf', function (Cv $cv) {
 })
     ->middleware(['panel:admin', Authenticate::class])
     ->name('cvs.pdf');
+
+Route::get('/admin/cvs/{cv}/preview', function (Cv $cv) {
+    abort_unless(CvResource::canView($cv), 403);
+
+    $path = $cv->preview_path;
+    $disk = Storage::disk('s3');
+
+    abort_unless($path && $disk->exists($path), 404);
+
+    return $disk->response($path, 'preview.png');
+})
+    ->middleware(['panel:admin', Authenticate::class])
+    ->name('cvs.preview');

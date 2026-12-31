@@ -71,8 +71,8 @@ class CvStudioController extends Controller
             $cv->update(['name' => $this->nameFrom($attributes)]);
 
             $basePath = 'cvs/'.$cv->getKey().'/'.Str::uuid();
-            Storage::disk('s3')->putFileAs($basePath, $request->file('pdf'), 'cv.pdf', ['visibility' => 'public']);
-            Storage::disk('s3')->putFileAs($basePath, $request->file('preview'), 'preview.png', ['visibility' => 'public']);
+            Storage::disk('s3')->putFileAs($basePath, $request->file('pdf'), 'cv.pdf', ['visibility' => 'private']);
+            Storage::disk('s3')->putFileAs($basePath, $request->file('preview'), 'preview.png', ['visibility' => 'private']);
 
             $oldPdf = $cv->getRawOriginal('pdf_path');
             $oldPreview = $cv->getRawOriginal('preview_path');
@@ -97,8 +97,8 @@ class CvStudioController extends Controller
             'id' => $cv->getKey(),
             'pdfPath' => $pdfPath,
             'previewPath' => $previewPath,
-            'pdfUrl' => Storage::disk('s3')->url($pdfPath),
-            'previewUrl' => Storage::disk('s3')->url($previewPath),
+            'pdfUrl' => route('cvs.pdf', $cv, absolute: false),
+            'previewUrl' => route('cvs.preview', $cv, absolute: false),
         ], 201);
     }
 

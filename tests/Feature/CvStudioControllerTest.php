@@ -94,5 +94,23 @@ class CvStudioControllerTest extends TestCase
             'id' => $response->json('id'),
             'pdf_path' => $cv->fresh()->pdf_path,
         ]);
+        $this->assertSame('private', Storage::disk('s3')->getVisibility($cv->fresh()->pdf_path));
+        $this->assertSame('private', Storage::disk('s3')->getVisibility($cv->fresh()->preview_path));
+        $response->assertJsonPath('pdfUrl', route('cvs.pdf', $cv, absolute: false));
+        $response->assertJsonPath('previewUrl', route('cvs.preview', $cv, absolute: false));
+    }
+
+    public function test_anonymous_users_cannot_read_private_cv_files(): void
+    {
+        Storage::fake('s3');
+        $cv = Cv::factory()->create([
+            'pdf_path' => 'cvs/1/cv.pdf',
+            'preview_path' => 'cvs/1/preview.png',
+        ]);
+        Storage::disk('s3')->put($cv->pdf_path, 'pdf');
+        Storage::disk('s3')->put($cv->preview_path, 'preview');
+
+        $this->get(route('cvs.pdf', $cv))->assertRedirect(route('filament.admin.auth.login'));
+        $this->get(route('cvs.preview', $cv))->assertRedirect(route('filament.admin.auth.login'));
     }
 }

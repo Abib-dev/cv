@@ -85,7 +85,7 @@ services:
             AWS_DEFAULT_REGION: 'us-east-1'
         entrypoint: ["sh", "-c"]
         command:
-            - 'aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket candidature || aws --endpoint-url http://rustfs:9000 s3 mb s3://candidature; aws --endpoint-url http://rustfs:9000 s3api put-bucket-policy --bucket candidature --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"s3:GetObject\"],\"Resource\":[\"arn:aws:s3:::candidature/*\"]}]}"'
+            - 'aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket candidature || aws --endpoint-url http://rustfs:9000 s3 mb s3://candidature; aws --endpoint-url http://rustfs:9000 s3api delete-bucket-policy --bucket candidature'
         networks:
             - sail
 

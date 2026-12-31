@@ -54,7 +54,8 @@ class CvInfolist
                     Action::make('downloadPdf')
                         ->label('Télécharger')
                         ->icon(Heroicon::OutlinedArrowDownTray)
-                        ->action(fn (Cv $record) => Storage::disk('s3')->download($record->pdf_path))
+                        ->url(fn (Cv $record): string => route('cvs.pdf', $record))
+                        ->openUrlInNewTab()
                         ->visible(fn (Cv $record): bool => self::hasPdf($record)),
                 ])
                 ->schema([
