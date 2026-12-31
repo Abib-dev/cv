@@ -267,6 +267,7 @@ const DICT = {
   "st.pdfBuilding":["Création du PDF…","Creating the PDF…","Creazione del PDF…"],
   "st.pdfReady":["✅ PDF prêt : {n} ({p})","✅ PDF ready: {n} ({p})","✅ PDF pronto: {n} ({p})"],
   "st.pdfFail":["Impossible de créer le PDF","Could not create the PDF","Impossibile creare il PDF"],
+  "st.pdfDownloadFail":["Le PDF a été enregistré, mais son téléchargement a échoué.","The PDF was saved, but its download failed.","Il PDF è stato salvato, ma il download non è riuscito."],
   "st.pdfVerified":["✅ PDF prêt : {n} ({p}) · texte vérifié : {w} mots, ordre de lecture {o} %","✅ PDF ready: {n} ({p}) · text verified: {w} words, reading order {o}%","✅ PDF pronto: {n} ({p}) · testo verificato: {w} parole, ordine di lettura {o}%"],
   "st.pdfVerifyWarn":["⚠️ PDF créé, mais le texte est altéré : {n} mots perdus ({l}), ordre de lecture {o} %. Utilise Imprimer pour un PDF vectoriel.","⚠️ PDF created, but the text is altered: {n} words lost ({l}), reading order {o}%. Use Print for a vector PDF.","⚠️ PDF creato, ma il testo è alterato: {n} parole perse ({l}), ordine di lettura {o}%. Usa Stampa per un PDF vettoriale."],
   "st.pdfVerifyOff":["✅ PDF prêt : {n} ({p}) · vérification du texte indisponible","✅ PDF ready: {n} ({p}) · text verification unavailable","✅ PDF pronto: {n} ({p}) · verifica del testo non disponibile"],

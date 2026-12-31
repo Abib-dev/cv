@@ -21,14 +21,14 @@ class CvStudioController extends Controller
 {
     public function create(): View
     {
-        return $this->editor(new Cv, route('cv-studio.store'));
+        return $this->editor(new Cv, route('cv-studio.store', absolute: false));
     }
 
     public function edit(Cv $cv): View
     {
         abort_unless(Gate::allows('update', $cv), 404);
 
-        return $this->editor($cv, route('cv-studio.update', $cv));
+        return $this->editor($cv, route('cv-studio.update', $cv, absolute: false));
     }
 
     public function store(Request $request): JsonResponse
@@ -49,8 +49,8 @@ class CvStudioController extends Controller
         });
 
         return response()->json([
-            'saveUrl' => route('cv-studio.update', $cv),
-            'exportUrl' => route('cv-studio.export', $cv),
+            'saveUrl' => route('cv-studio.update', $cv, absolute: false),
+            'exportUrl' => route('cv-studio.export', $cv, absolute: false),
         ], 201);
     }
 
@@ -155,7 +155,7 @@ class CvStudioController extends Controller
                 'cvs' => $cvs->map(fn (Cv $item): array => [
                     'id' => (int) $item->getKey(),
                     'name' => $item->name,
-                    'dataUrl' => route('cv-studio.library-item', $item->getKey()),
+                    'dataUrl' => route('cv-studio.library-item', $item->getKey(), absolute: false),
                 ])->values()->all(),
             ])
             ->sortBy('name')
@@ -192,7 +192,7 @@ class CvStudioController extends Controller
             'currentCvId' => $initialCv?->getKey(),
             'currentCvName' => $initialCv?->name,
             'saveUrl' => $saveUrl,
-            'exportUrl' => $cv->exists ? route('cv-studio.export', $cv) : null,
+            'exportUrl' => $cv->exists ? route('cv-studio.export', $cv, absolute: false) : null,
             'requiredContact' => $requiredContact,
             'fullName' => $initialCv?->candidateProfile?->full_name ?: 'Alex Martin',
             'skillOptions' => Skill::query()

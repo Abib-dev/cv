@@ -119,9 +119,13 @@ async function exportPdf(){
       body:form
     });
     if(!savedResponse.ok)throw new Error(t("st.cvSaveFail"));
-    await savedResponse.json();
+    const saved=await savedResponse.json();
+    const downloadResponse=await fetch(saved.pdfUrl,{headers:{"Accept":"application/pdf"}});
+    if(!downloadResponse.ok||downloadResponse.headers.get("content-type")?.split(";")[0]!=="application/pdf")throw new Error(t("st.pdfDownloadFail"));
+    const downloadedBlob=await downloadResponse.blob();
+    if(await downloadedBlob.slice(0,5).text()!=="%PDF-")throw new Error(t("st.pdfDownloadFail"));
     const link=document.createElement("a");
-    link.href=URL.createObjectURL(blob);
+    link.href=URL.createObjectURL(downloadedBlob);
     link.download=name;
     link.style.display="none";
     document.body.appendChild(link);
@@ -129,7 +133,7 @@ async function exportPdf(){
     link.remove();
     setTimeout(()=>URL.revokeObjectURL(link.href),4000);
     setStatus(t("st.pdfReady",{n:name,p:pageLabel}),false);
-    verifyPdfText(blob,layer).then(report=>reportVerification(name,pageLabel,report)).catch(()=>setStatus(t("st.pdfVerifyOff",{n:name,p:pageLabel}),false));
+    verifyPdfText(downloadedBlob,layer).then(report=>reportVerification(name,pageLabel,report)).catch(()=>setStatus(t("st.pdfVerifyOff",{n:name,p:pageLabel}),false));
   }catch(err){
     const message=err&&err.message?err.message:t("st.pdfFail");
     setStatus("❌ "+message,true);

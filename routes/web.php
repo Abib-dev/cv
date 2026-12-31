@@ -21,7 +21,7 @@ Route::get('/admin/cvs/{cv}/pdf', function (Cv $cv) {
 
     abort_unless($path && $disk->exists($path), 404);
 
-    return $disk->response($path, 'cv.pdf');
+    return $disk->download($path, basename($path), ['Content-Type' => 'application/pdf']);
 })
     ->middleware(['panel:admin', Authenticate::class])
     ->name('cvs.pdf');
