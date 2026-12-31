@@ -6,6 +6,7 @@ Aggiornato: 31 dicembre 2026
 
 - Branch: `audit/produzione`.
 - Fase autorizzata: sicurezza dei file, autorizzazioni utenti e installazione MySQL.
+- Correzioni autorizzate committate: `421fd88`, `b3a53be`, `40b6622`.
 - La correzione di privacy dei file è implementata e testata; commit dedicato in questa fase.
 - Nessun volume Docker originale è stato modificato.
 - Creata una copia locale protetta e verificata ripristinandola in container temporanei su RAM.
@@ -45,6 +46,7 @@ I container di prova e la rete privata di test sono stati rimossi; gli archivi d
 | Alto | `compose.yaml` assegnava `s3:GetObject` a `Principal: *`; l'export salvava PDF e anteprima con visibilità `public`. | CV, anteprime e altri allegati nel bucket erano leggibili senza autenticazione. | **Implementata e verificata**: scrittura esplicita privata; rotte applicative per PDF/anteprime; il bootstrap Compose elimina la policy pubblica esistente. Feature test: 4 passati, 25 assertion. Sul restore RustFS: dopo aver reimpostato la policy pubblica e lanciato il comando di bootstrap aggiornato, elenco e download anonimi negati. | Medio |
 | Alto | `cvs` non aveva `user_id`; le rotte dello Studio applicavano autenticazione ma non ownership/policy. | Un utente autenticato poteva raggiungere CV altrui per ID. | **Implementata e verificata**: ownership, policy, scope nelle query CV/Filament e backfill dei record esistenti all'utente ID `1` come delegato. I test rifiutano l'accesso incrociato con `404`. | Medio/alto |
 | Alto | `.env.example` usava SQLite; `2026_12_29_220018_create_job_offer_snapshots_table.php` crea un indice full-text non supportato da SQLite. La prova isolata SQLite fallisce su questa migration. | Installazione da zero con la configurazione d'esempio non completa le migration. | **Implementata e verificata**: impostati MySQL, host Compose `mysql`, credenziali d'esempio e UID/GID Sail; `docker compose --env-file .env.example config --quiet` passa senza variabili mancanti. | Basso |
+| Medio | `README.md` contiene ancora il testo generico Laravel e non descrive l'installazione di questo progetto. | Un nuovo amministratore non ha la procedura richiesta per installare/verificare il sistema da zero. | **Non verificato / non aggiornato in questa fase**: manca una guida passo-passo specifica e la prova di installazione pulita. | Medio |
 | Alto | Nessun backup off-host o procedura periodica documentati; il restore locale dei due volumi è ora verificato. | Un guasto del server o del disco può compromettere insieme dati originali e copia locale. | Mantenere una copia fuori host e automatizzare retention/controlli; fuori dal perimetro di implementazione corrente. | Medio |
 
 ## Misure già disponibili
@@ -56,9 +58,10 @@ I container di prova e la rete privata di test sono stati rimossi; gli archivi d
 - Test PHP eseguiti su MySQL 8.4 temporaneo in tmpfs, con storage applicativo temporaneo; nessuna connessione ai volumi del progetto.
 - Test suite dopo l'ownership: 16 test e 129 assertion superati. Sul restore MySQL in tmpfs, la migration ha assegnato tutti i 4 CV a user ID `1`, senza righe ownerless; il vincolo è `NOT NULL` con foreign key `ON DELETE RESTRICT`.
 - Configurazione Compose risolta con `.env.example` senza avviare servizi né creare/alterare volumi.
+- Accesso reale da LAN/Tailscale non provato; le URL dei documenti restituite dal controller sono relative all'origine corrente.
 - Non sono misurati p95 delle richieste né restore da un backup off-host.
 
 ## Prossimi passi
 
-1. Committare l'allineamento MySQL verificato.
-2. Fermarsi al termine della fase autorizzata, senza estendere il lavoro a prestazioni o deploy production.
+1. Fermarsi al termine della fase autorizzata; nessuna migration è stata applicata ai volumi esistenti.
+2. Prima di considerare conclusa l'installazione, autorizzare l'aggiornamento della guida `README.md` e la prova pulita isolata; verificare anche la configurazione RustFS con le credenziali dell'ambiente target.
