@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\CandidateProfile;
 use App\Models\Cv;
 use App\Models\CvCategory;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Cv> */
@@ -13,6 +14,7 @@ class CvFactory extends Factory
     public function definition(): array
     {
         return [
+            'user_id' => User::factory(),
             'candidate_profile_id' => CandidateProfile::factory(),
             'cv_category_id' => CvCategory::factory(),
             'name' => fake()->unique()->words(3, true).' CV',

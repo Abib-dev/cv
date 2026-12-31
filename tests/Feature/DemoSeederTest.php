@@ -19,7 +19,7 @@ class DemoSeederTest extends TestCase
         $this->seed();
 
         $this->assertGreaterThan(0, CandidateProfile::query()->count());
-        $this->assertGreaterThan(0, Cv::query()->count());
+        $this->assertGreaterThan(0, Cv::query()->withoutGlobalScopes()->count());
         $this->assertGreaterThan(0, Project::query()->count());
         $this->assertGreaterThan(0, Skill::query()->count());
         $this->assertSame(5, Application::query()->count());

@@ -19,16 +19,11 @@ class CvSectionRelationManagersTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->actingAs(User::factory()->create());
-    }
-
     public function test_certification_and_interest_can_be_attached(): void
     {
-        $cv = Cv::factory()->create();
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $cv = Cv::factory()->for($user)->create();
         $certification = Certification::factory()->create();
         $interest = Interest::factory()->create();
 
@@ -47,7 +42,9 @@ class CvSectionRelationManagersTest extends TestCase
 
     public function test_highlight_can_be_created(): void
     {
-        $cv = Cv::factory()->create();
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $cv = Cv::factory()->for($user)->create();
 
         Livewire::test(HighlightsRelationManager::class, ['ownerRecord' => $cv, 'pageClass' => EditCv::class])
             ->callAction(TestAction::make('create')->table(), data: ['value' => '10', 'label' => 'Progetti'])

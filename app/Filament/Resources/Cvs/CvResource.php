@@ -16,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class CvResource extends Resource
@@ -47,6 +48,12 @@ class CvResource extends Resource
     public static function table(Table $table): Table
     {
         return CvsTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->where('user_id', auth()->id() ?? 0);
     }
 
     public static function getPages(): array

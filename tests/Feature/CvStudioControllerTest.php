@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Cvs\CvResource;
+use App\Filament\Resources\Cvs\Pages\ListCvs;
 use App\Models\Cv;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class CvStudioControllerTest extends TestCase
@@ -61,6 +64,7 @@ class CvStudioControllerTest extends TestCase
 
         $response->assertCreated()->assertJsonStructure(['saveUrl', 'exportUrl']);
         $cv = Cv::query()->latest('id')->firstOrFail();
+        $this->assertSame($user->getKey(), $cv->user_id);
         $this->assertSame('Example Company', $cv->target_company);
         $this->assertSame('Backend Engineer', $cv->target_position);
         $this->assertSame('B', $cv->candidateProfile->driving_license);
@@ -73,8 +77,8 @@ class CvStudioControllerTest extends TestCase
     {
         $this->app['config']->set('app.env', 'local');
         Storage::fake('s3');
-        $cv = Cv::factory()->create(['name' => 'Export test CV']);
         $user = User::factory()->create();
+        $cv = Cv::factory()->for($user)->create(['name' => 'Export test CV']);
 
         $response = $this->actingAs($user)->postJson(route('cv-studio.export', $cv), [
             'data' => json_encode([
@@ -98,6 +102,8 @@ class CvStudioControllerTest extends TestCase
         $this->assertSame('private', Storage::disk('s3')->getVisibility($cv->fresh()->preview_path));
         $response->assertJsonPath('pdfUrl', route('cvs.pdf', $cv, absolute: false));
         $response->assertJsonPath('previewUrl', route('cvs.preview', $cv, absolute: false));
+        $this->get($response->json('pdfUrl'))->assertOk();
+        $this->get($response->json('previewUrl'))->assertOk();
     }
 
     public function test_anonymous_users_cannot_read_private_cv_files(): void
@@ -112,5 +118,65 @@ class CvStudioControllerTest extends TestCase
 
         $this->get(route('cvs.pdf', $cv))->assertRedirect(route('filament.admin.auth.login'));
         $this->get(route('cvs.preview', $cv))->assertRedirect(route('filament.admin.auth.login'));
+    }
+
+    public function test_users_cannot_access_another_users_cv_or_files(): void
+    {
+        $this->app['config']->set('app.env', 'local');
+        Storage::fake('s3');
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $cv = Cv::factory()->for($owner)->create([
+            'name' => 'Private CV',
+            'pdf_path' => 'cvs/private/cv.pdf',
+            'preview_path' => 'cvs/private/preview.png',
+        ]);
+        Storage::disk('s3')->put($cv->pdf_path, 'pdf');
+        Storage::disk('s3')->put($cv->preview_path, 'preview');
+
+        $this->actingAs($otherUser)
+            ->get(route('cv-studio.editor', $cv))
+            ->assertNotFound();
+        $this->getJson(route('cv-studio.library-item', $cv))->assertNotFound();
+        $this->putJson(route('cv-studio.update', $cv), [
+            'data' => json_encode(['company' => 'Hijacked'], JSON_THROW_ON_ERROR),
+        ])->assertNotFound();
+        $this->postJson(route('cv-studio.export', $cv), [
+            'data' => json_encode(['company' => 'Hijacked'], JSON_THROW_ON_ERROR),
+            'pdf' => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
+            'preview' => UploadedFile::fake()->image('preview.png', 210, 297),
+        ])->assertNotFound();
+        $this->get(route('cvs.pdf', $cv))->assertNotFound();
+        $this->get(route('cvs.preview', $cv))->assertNotFound();
+
+        $this->assertDatabaseHas('cvs', [
+            'id' => $cv->getKey(),
+            'name' => 'Private CV',
+            'user_id' => $owner->getKey(),
+        ]);
+    }
+
+    public function test_cv_library_and_filament_list_only_show_the_authenticated_users_cvs(): void
+    {
+        $this->app['config']->set('app.env', 'local');
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $ownedCv = Cv::factory()->for($user)->create(['name' => 'Owned CV', 'is_favorite' => true]);
+        $foreignCv = Cv::factory()->for($otherUser)->create([
+            'name' => 'Foreign Private CV',
+            'summary' => 'FOREIGN_ONLY_PROFILE',
+            'is_favorite' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('cv-studio.new'))
+            ->assertOk()
+            ->assertSee('Owned CV')
+            ->assertDontSee('Foreign Private CV')
+            ->assertDontSee('FOREIGN_ONLY_PROFILE');
+        $this->get(CvResource::getUrl('index'))->assertOk();
+        Livewire::test(ListCvs::class)
+            ->assertCanSeeTableRecords([$ownedCv])
+            ->assertCanNotSeeTableRecords([$foreignCv]);
     }
 }

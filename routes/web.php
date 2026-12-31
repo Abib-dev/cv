@@ -1,8 +1,8 @@
 <?php
 
-use App\Filament\Resources\Cvs\CvResource;
 use App\Models\Cv;
 use Filament\Http\Middleware\Authenticate;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -13,7 +13,7 @@ Route::get('/', function () {
 require __DIR__.'/cv-studio.php';
 
 Route::get('/admin/cvs/{cv}/pdf', function (Cv $cv) {
-    abort_unless(CvResource::canView($cv), 403);
+    abort_unless(Gate::allows('view', $cv), 404);
 
     $path = $cv->pdf_path;
 
@@ -27,7 +27,7 @@ Route::get('/admin/cvs/{cv}/pdf', function (Cv $cv) {
     ->name('cvs.pdf');
 
 Route::get('/admin/cvs/{cv}/preview', function (Cv $cv) {
-    abort_unless(CvResource::canView($cv), 403);
+    abort_unless(Gate::allows('view', $cv), 404);
 
     $path = $cv->preview_path;
     $disk = Storage::disk('s3');

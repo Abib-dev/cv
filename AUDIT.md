@@ -43,7 +43,7 @@ I container di prova e la rete privata di test sono stati rimossi; gli archivi d
 | Gravità | Prova | Rischio | Correzione / stato | Costo |
 |---|---|---|---|---|
 | Alto | `compose.yaml` assegnava `s3:GetObject` a `Principal: *`; l'export salvava PDF e anteprima con visibilità `public`. | CV, anteprime e altri allegati nel bucket erano leggibili senza autenticazione. | **Implementata e verificata**: scrittura esplicita privata; rotte applicative per PDF/anteprime; il bootstrap Compose elimina la policy pubblica esistente. Feature test: 4 passati, 25 assertion. Sul restore RustFS: dopo aver reimpostato la policy pubblica e lanciato il comando di bootstrap aggiornato, elenco e download anonimi negati. | Medio |
-| Alto | `cvs` non ha `user_id`; le rotte dello Studio applicano autenticazione ma non ownership/policy. Le risorse Filament non definiscono policy applicative. | Un utente autenticato può raggiungere CV altrui per ID; introdurre ownership senza una mappatura rischia di rendere i record inaccessibili o assegnarli alla persona sbagliata. | **Da implementare**: ownership, controlli coerenti in rotte e risorsa Filament, backfill dei CV esistenti all'utente ID `1` come delegato. | Medio/alto |
+| Alto | `cvs` non aveva `user_id`; le rotte dello Studio applicavano autenticazione ma non ownership/policy. | Un utente autenticato poteva raggiungere CV altrui per ID. | **Implementata e verificata**: ownership, policy, scope nelle query CV/Filament e backfill dei record esistenti all'utente ID `1` come delegato. I test rifiutano l'accesso incrociato con `404`. | Medio/alto |
 | Alto | `.env.example` usa SQLite; `2026_12_29_220018_create_job_offer_snapshots_table.php` crea un indice full-text non supportato da SQLite. La prova isolata SQLite fallisce su questa migration. | Installazione da zero con la configurazione d'esempio non completa le migration. | **Da implementare**: allineare `.env.example` a MySQL. | Basso |
 | Alto | Nessun backup off-host o procedura periodica documentati; il restore locale dei due volumi è ora verificato. | Un guasto del server o del disco può compromettere insieme dati originali e copia locale. | Mantenere una copia fuori host e automatizzare retention/controlli; fuori dal perimetro di implementazione corrente. | Medio |
 
@@ -54,11 +54,12 @@ I container di prova e la rete privata di test sono stati rimossi; gli archivi d
 - Restore MySQL e RustFS verificati sulle copie locali; gli originali non sono stati montati in scrittura.
 - Dopo il cambio al bootstrap Compose, la copia RustFS ripristinata con la policy pubblica reimpostata è risultata non leggibile anonimamente; la policy non viene ripristinata a ogni avvio.
 - Test PHP eseguiti su MySQL 8.4 temporaneo in tmpfs, con storage applicativo temporaneo; nessuna connessione ai volumi del progetto.
+- Test suite dopo l'ownership: 16 test e 129 assertion superati. Sul restore MySQL in tmpfs, la migration ha assegnato tutti i 4 CV a user ID `1`, senza righe ownerless; il vincolo è `NOT NULL` con foreign key `ON DELETE RESTRICT`.
 - Non sono misurati p95 delle richieste né restore da un backup off-host.
 
 ## Prossimi passi
 
-1. Implementare ownership dei CV e assegnazione iniziale a user ID `1`, con test per accesso anonimo e cross-user.
+1. Committare la correzione di ownership, dopo i test finali.
 2. Allineare `.env.example` a MySQL e verificarlo.
 3. Dopo ogni correzione, eseguire i test mirati in container e verificare che nessun test usi i volumi originali.
 4. Fermarsi al termine di questa fase, senza estendere il lavoro a prestazioni o deploy production.

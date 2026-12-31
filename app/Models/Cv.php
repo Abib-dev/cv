@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
 
 class Cv extends Model
 {
@@ -19,6 +21,13 @@ class Cv extends Model
         'summary', 'settings', 'theme', 'accent', 'language', 'one_page', 'is_favorite',
         'pdf_path', 'preview_path', 'studio_json', 'job_description',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('user_ownership', function (Builder $query): void {
+            $query->where('user_id', Auth::id() ?? 0);
+        });
+    }
 
     protected function casts(): array
     {
@@ -33,6 +42,11 @@ class Cv extends Model
     public function candidateProfile(): BelongsTo
     {
         return $this->belongsTo(CandidateProfile::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function category(): BelongsTo

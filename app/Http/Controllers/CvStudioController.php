@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Cv;
 use App\Models\Skill;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -23,14 +26,21 @@ class CvStudioController extends Controller
 
     public function edit(Cv $cv): View
     {
+        abort_unless(Gate::allows('update', $cv), 404);
+
         return $this->editor($cv, route('cv-studio.update', $cv));
     }
 
     public function store(Request $request): JsonResponse
     {
         $attributes = $this->validateData($request);
-        $cv = DB::transaction(function () use ($attributes): Cv {
-            $cv = Cv::create([
+        $user = $request->user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
+
+        $cv = DB::transaction(function () use ($attributes, $user): Cv {
+            $cv = $user->cvs()->create([
                 'name' => $this->nameFrom($attributes),
             ]);
             $cv->saveFormData($attributes);
@@ -46,6 +56,8 @@ class CvStudioController extends Controller
 
     public function update(Request $request, Cv $cv): Response
     {
+        abort_unless(Gate::allows('update', $cv), 404);
+
         DB::transaction(function () use ($request, $cv): void {
             $attributes = $this->validateData($request);
             $cv->name = $this->nameFrom($attributes);
@@ -57,6 +69,8 @@ class CvStudioController extends Controller
 
     public function exportCv(Request $request, Cv $cv): JsonResponse
     {
+        abort_unless(Gate::allows('update', $cv), 404);
+
         $request->validate([
             'data' => ['required', 'string'],
             'pdf' => ['required', 'file', 'mimes:pdf', 'max:20480'],
@@ -104,6 +118,8 @@ class CvStudioController extends Controller
 
     public function libraryItem(Cv $cv): JsonResponse
     {
+        abort_unless(Gate::allows('view', $cv), 404);
+
         return response()->json([
             'id' => $cv->getKey(),
             'name' => $cv->name,
@@ -127,7 +143,7 @@ class CvStudioController extends Controller
             }
         }
 
-        $cvCategories = Cv::query()
+        $cvCategories = $this->ownedCvs()
             ->where('is_favorite', true)
             ->with('category')
             ->get()
@@ -148,7 +164,7 @@ class CvStudioController extends Controller
 
         $initialCv = $cv->exists
             ? $cv
-            : Cv::query()->with([
+            : $this->ownedCvs()->with([
                 'candidateProfile',
                 'category',
                 'highlights',
@@ -201,7 +217,7 @@ class CvStudioController extends Controller
         ];
         $suggestions = array_fill_keys($sections, []);
 
-        $cvs = Cv::query()->with([
+        $cvs = $this->ownedCvs()->with([
             'candidateProfile',
             'category',
             'highlights',
@@ -257,6 +273,11 @@ class CvStudioController extends Controller
         }
 
         return $suggestions;
+    }
+
+    private function ownedCvs(): Builder
+    {
+        return Cv::query()->where('user_id', auth()->id() ?? 0);
     }
 
     /**

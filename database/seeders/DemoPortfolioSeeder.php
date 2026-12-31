@@ -23,6 +23,7 @@ use App\Models\Project;
 use App\Models\Skill;
 use App\Models\SpokenLanguage;
 use App\Models\SubmittedAnswer;
+use App\Models\User;
 use App\Models\WorkExperience;
 use Illuminate\Database\Seeder;
 
@@ -30,6 +31,8 @@ class DemoPortfolioSeeder extends Seeder
 {
     public function run(): void
     {
+        $user = User::query()->where('email', 'test@example.com')->firstOrFail();
+
         $profile = CandidateProfile::query()->firstOrCreate(
             ['email' => 'alex.martin@example.test'],
             [
@@ -246,9 +249,10 @@ class DemoPortfolioSeeder extends Seeder
 
         $cvs = [];
         foreach ($cvDefinitions as $key => $definition) {
-            $cv = Cv::query()->firstOrCreate(
+            $cv = Cv::query()->withoutGlobalScopes()->firstOrCreate(
                 ['name' => $definition['name']],
                 [
+                    'user_id' => $user->getKey(),
                     'candidate_profile_id' => $profile->id,
                     'cv_category_id' => $categories[$definition['category']]->id,
                     'target_position' => $definition['target_position'],
