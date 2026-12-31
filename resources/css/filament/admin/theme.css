@@ -1,0 +1,94 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament';
+
+.fi-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: rgb(30 41 59);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.dark .fi-brand {
+    color: rgb(248 250 252);
+}
+
+.fi-brand img {
+    width: 2rem;
+    height: 2rem;
+    filter: none;
+}
+
+.fi-simple-layout {
+    min-height: 100vh;
+    background: rgb(247 248 250);
+}
+
+.dark .fi-simple-layout {
+    background: rgb(15 23 42);
+}
+
+.fi-simple-main {
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 3rem;
+    border: 1px solid rgb(226 232 240);
+    border-radius: 1.25rem;
+    background: rgb(255 255 255);
+    box-shadow: 0 20px 50px rgb(15 23 42 / 0.07);
+}
+
+.dark .fi-simple-main {
+    border-color: rgb(51 65 85);
+    background: rgb(30 41 59);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.18);
+}
+
+.fi-simple-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.fi-simple-header .fi-logo {
+    height: 2rem;
+    justify-content: center;
+}
+
+.fi-simple-header-heading {
+    margin-top: 1.5rem;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: rgb(15 23 42);
+}
+
+.dark .fi-simple-header-heading {
+    color: rgb(248 250 252);
+}
+
+.fi-simple-header-subheading {
+    max-width: 20rem;
+    margin: 0.55rem auto 0;
+    color: rgb(100 116 139);
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+.dark .fi-simple-header-subheading {
+    color: rgb(148 163 184);
+}
+
+.fi-simple-main .fi-input {
+    min-height: 2.85rem;
+    border-radius: 0.625rem;
+    border-color: rgb(203 213 225);
+}
+
+.fi-simple-main .fi-btn {
+    min-height: 2.85rem;
+    border-radius: 0.625rem;
+    font-weight: 700;
+    box-shadow: none;
+}

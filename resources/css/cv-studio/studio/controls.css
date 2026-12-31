@@ -1,0 +1,65 @@
+#docSw{display:flex;gap:20px;padding:0;border:0;border-bottom:1px solid #2f3a41;border-radius:0;background:none;overflow:visible}
+#docSw .lang-btn{flex:none;position:relative;display:inline-flex;align-items:center;gap:0;min-height:0;padding:4px 0 9px;border:0;border-radius:0;background:none;box-shadow:none;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:#8fa1ab;transition:color .2s}
+#docSw .lang-btn:hover{background:none;color:#e6ecef}
+#docSw .lang-btn.on,#docSw .lang-btn.on:hover{background:none;box-shadow:none;color:#ffd9a0}
+#docSw .lang-btn.on:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#e8b370}
+.export-card{display:flex;flex-direction:column;gap:8px}
+.export-head{display:block}
+.export-card #scopeSw{display:flex;width:100%;gap:2px;padding:2px;border:1px solid #2f3a41;border-radius:8px;background:#12181c}
+.export-card #scopeSw .lang-btn{flex:1;min-height:0;padding:5px 6px;border-radius:6px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#8fa1ab;background:none;box-shadow:none}
+.export-card #scopeSw .lang-btn:hover{background:#1c2328;color:#e6ecef}
+.export-card #scopeSw .lang-btn.on,.export-card #scopeSw .lang-btn.on:hover{background:#2a343b;color:#ffd9a0;box-shadow:none}
+.export-row{display:flex;gap:6px;align-items:stretch}
+.export-main{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;height:34px;gap:7px;padding:0 12px;border:0;border-radius:8px;background:#e8b370;color:#1a1410;font-size:12.5px;font-weight:700;letter-spacing:.03em;transition:background .15s}
+.export-main:hover{background:#f0c288}
+.export-main:disabled{opacity:.6;cursor:wait}
+.export-main svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.export-alt{display:flex;gap:4px;flex:none}
+.export-alt button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #2f3a41;border-radius:8px;background:none;color:#aebcc4;transition:border-color .15s,color .15s,background .15s}
+.export-alt button:hover{background:#1c2328;border-color:#e8b370;color:#ffd9a0}
+.export-alt svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.doc-title{display:block}
+.doc-title-row{display:flex;align-items:stretch;height:34px;border:1px solid #4a5860;border-radius:8px;background:#0e1215;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.doc-title-row:focus-within{border-color:#e8b370;box-shadow:0 0 0 2px rgba(232,179,112,.2)}
+.doc-title-row input{flex:1;min-width:0;height:100%;padding:0 10px;border:0;border-radius:0;background:none;color:#ffffff;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;outline:none}
+.doc-title-row .ext{display:flex;align-items:center;padding:0 10px;border-left:1px solid #4a5860;background:rgba(232,179,112,.16);color:#ffd9a0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:700;letter-spacing:.02em}
+.doc-title-row button{display:grid;place-items:center;flex:none;width:36px;height:auto;padding:0;border:0;border-left:1px solid #4a5860;border-radius:0;background:none;color:#d6dee2;transition:background .15s,color .15s}
+.doc-title-row button:hover{background:rgba(232,179,112,.2);color:#ffd9a0}
+.doc-title-row button svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:960px){
+  #docSw .lang-btn{min-height:0;padding:8px 0 11px;font-size:13.5px}
+  .export-card #scopeSw .lang-btn{min-height:34px;font-size:12.5px;border-radius:7px}
+  .export-main{height:42px;font-size:14px;border-radius:10px}
+  .export-alt button{width:42px;height:42px;border-radius:10px}
+  .doc-title-row{height:42px;border-radius:10px}
+  .doc-title-row input{font-size:16px}
+  .doc-title-row button{width:44px}
+}
+
+.head-inner{gap:18px}
+#docSw{gap:24px}
+.export-card{gap:14px;padding:16px 14px 14px;border:1px solid #2f3a41;border-radius:12px;background:rgba(18,24,28,.55)}
+.export-card #scopeSw{padding:3px}
+.export-row{gap:8px}
+@media (min-width:961px){
+  .editor-header{padding:24px 18px 22px}
+  #docSw{padding-top:6px}
+  #docSw .lang-btn{padding:6px 0 12px}
+  .export-card #scopeSw .lang-btn{padding:8px 6px}
+  .export-main{height:42px}
+  .export-alt button{width:42px;height:42px}
+  .doc-title-row{height:42px}
+}
+
+.fe-sec[data-g="letter"] .fe-body{gap:16px}
+.fe-grp{display:flex;flex-direction:column;gap:14px;padding:16px 14px 14px;border:1px solid #3d4a52;border-radius:12px;background:#1c2328}
+.fe-grp-t{display:flex;align-items:center;gap:12px;font-family:'Playfair Display',serif;font-style:italic;font-size:16px;color:#ffd9a0}
+.fe-grp-t:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#e8b370,transparent)}
+.fe-sec[data-g="letter"] .fe-f>span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#e9eef0}
+.fe-sec[data-g="letter"] .fe-f>span small{display:block;margin-top:2px;font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;font-style:italic;color:#9fb0b8}
+.fe-sec[data-g="letter"] .fe-f input,
+.fe-sec[data-g="letter"] .fe-f textarea{padding:10px 12px;border-radius:9px}
+.fe-sec[data-g="letter"] .fe-f textarea[data-p="letter.body"]{min-height:300px;font-family:'Merriweather',Georgia,serif;font-size:14px;line-height:1.75}
+

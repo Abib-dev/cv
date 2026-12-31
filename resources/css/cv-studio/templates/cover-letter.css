@@ -1,0 +1,35 @@
+.letter{padding:calc(var(--pad)*1.15) calc(var(--pad)*1.25);min-height:297mm;display:flex;flex-direction:column;font-size:1.04em;color:var(--soft)}
+.lt-from{line-height:1.5}
+.lt-from .lt-name{display:block;font-size:1.12em;font-weight:700;color:var(--ink);margin-bottom:.15em}
+.lt-rec{margin:2.6em 0 0 auto;width:48%;text-align:right;line-height:1.5}
+.lt-rec .rc{color:var(--ink);font-weight:700}
+.lt-date{margin-top:2.2em;text-align:right}
+.lt-subj{margin-top:2.2em;color:var(--ink)}
+.lt-body{margin-top:1.6em}
+.lt-body p{margin-bottom:1em;line-height:1.65;text-align:left}
+.lt-sign{margin-top:1.6em;color:var(--ink)}
+.lt-sign-space{height:3em}
+.lt-modern .lt-from{background:var(--band);color:var(--band-text);margin:calc(-1*var(--pad)*1.15) calc(-1*var(--pad)*1.25) 0;padding:calc(var(--pad)*1.05) calc(var(--pad)*1.25) calc(var(--pad)*.85);border-bottom:4px solid var(--accent)}
+.lt-modern .lt-from .lt-name{font-size:2em;font-weight:800;line-height:1.1;letter-spacing:-.01em;color:var(--band-text);margin-bottom:.45em}
+.lt-modern .lt-contacts{display:flex;flex-wrap:wrap;gap:.15em 1.6em;font-size:.95em;color:var(--accent-light)}
+.lt-modern .lt-rec{margin:2.4em 0 0;width:auto;text-align:left}
+.lt-modern .lt-date{margin-top:1.4em;text-align:left;font-weight:700;color:var(--accent)}
+.lt-modern .lt-subj{margin-top:1.8em;padding-left:.8em;border-left:4px solid var(--accent)}
+.lt-elegant .lt-from{text-align:center}
+.lt-elegant .lt-from .lt-name{font-family:'Playfair Display',serif;font-size:2.3em;font-weight:700;line-height:1.1;margin-bottom:.4em}
+.lt-elegant .lt-contacts{display:flex;flex-wrap:wrap;justify-content:center;font-size:.92em;letter-spacing:.03em}
+.lt-elegant .lt-contacts div+div:before{content:"·";margin:0 .8em;color:var(--accent);font-weight:700}
+.lt-elegant .lt-from:after{content:'';display:block;width:4.5em;height:2px;margin:1.1em auto 0;background:var(--accent)}
+.lt-elegant .lt-rec{margin:2.2em 0 0;width:auto;text-align:left}
+.lt-elegant .lt-date{margin-top:1.4em;font-style:italic}
+.lt-elegant .lt-subj{margin-top:1.8em;text-align:center;font-family:'Playfair Display',serif;font-size:1.12em}
+.lt-elegant .lt-sign strong{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:1.15em;color:var(--accent)}
+.lt-minimal .lt-from{padding-bottom:1em;border-bottom:1px solid var(--rule)}
+.lt-minimal .lt-from .lt-name{font-size:1.05em;letter-spacing:.22em;text-transform:uppercase;margin-bottom:.5em}
+.lt-minimal .lt-contacts{display:flex;flex-wrap:wrap;gap:.1em 1.4em;font-size:.9em}
+.lt-minimal .lt-rec{margin:2.4em 0 0;width:auto;text-align:left}
+.lt-minimal .lt-rec .rc{font-weight:600}
+.lt-minimal .lt-date{margin-top:1.4em;text-align:left;font-size:.92em}
+.lt-minimal .lt-subj{margin-top:1.8em}
+.lt-minimal .lt-body p{line-height:1.75}
+.lt-minimal .lt-sign-space{height:2.6em}

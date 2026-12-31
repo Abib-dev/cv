@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Filament\Resources\CompanyContacts\Pages;
+
+use App\Filament\Resources\CompanyContacts\CompanyContactResource;
+use Filament\Actions\CreateAction;
+use Filament\Resources\Pages\ListRecords;
+
+class ListCompanyContacts extends ListRecords
+{
+    protected static string $resource = CompanyContactResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            CreateAction::make(),
+        ];
+    }
+}
